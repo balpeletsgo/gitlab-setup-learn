@@ -35,6 +35,12 @@ The examples below use `localhost`. If GitLab runs on another host, set `GITLAB_
 
 Open `http://localhost:8929` and log in as `root`, then change the password (the initial password file expires after 24 hours).
 
+To also create a non-root user automatically, fill `GITLAB_USER_USERNAME`, `GITLAB_USER_EMAIL`, `GITLAB_USER_NAME`, and `GITLAB_USER_PASSWORD` in `.env` before `docker compose up -d`. The user is created once GitLab is ready; check the log:
+
+```bash
+docker compose exec gitlab cat /var/log/gitlab/bootstrap-user.log
+```
+
 ## 2. Create a project and push
 
 Create a project in GitLab. Add your SSH key under Preferences → SSH Keys, or create a Personal Access Token for HTTP. Then push from your app repo:
