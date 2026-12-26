@@ -27,19 +27,23 @@ password = ENV["GITLAB_USER_PASSWORD"].to_s
 if User.exists?(username: username) || User.exists?(email: email)
   puts "bootstrap-user: user #{username} already exists, skipping"
 else
-  user = Users::CreateService.new(nil,
+  organization = Organizations::Organization.find_by(path: "default") || Organizations::Organization.first
+
+  result = Users::CreateService.new(nil,
     username: username,
     email: email,
     name: name,
     password: password,
     password_confirmation: password,
-    skip_confirmation: true
+    skip_confirmation: true,
+    organization_id: organization&.id
   ).execute
 
-  if user.persisted?
-    puts "bootstrap-user: created user #{username} (id=#{user.id})"
+  if result.success?
+    user = result.payload[:user]
+    puts "bootstrap-user: created user #{user.username} (id=#{user.id})"
   else
-    warn "bootstrap-user: failed: #{user.errors.full_messages.join(", ")}"
+    warn "bootstrap-user: failed: #{result.message}"
   end
 end
 RUBY
