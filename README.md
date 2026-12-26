@@ -25,28 +25,22 @@ GitLab takes a few minutes to start. Watch progress:
 docker compose logs -f gitlab
 ```
 
-Get the initial root password:
+`GITLAB_ROOT_PASSWORD` in `.env` sets the `root` password on first database initialisation (it must pass GitLab's weak-password check). On startup, a group and project from `.env` (`GITLAB_GROUP`, `GITLAB_PROJECT` — defaults `learning` / `sample-app`) are created automatically; check the log:
 
 ```bash
-docker compose exec gitlab cat /etc/gitlab/initial_root_password
+docker compose exec gitlab cat /var/log/gitlab/bootstrap.log
 ```
 
 The examples below use `localhost`. If GitLab runs on another host, set `GITLAB_EXTERNAL_HOST` in `.env` to that host's IP/hostname and use the same address in the commands instead of `localhost`.
 
-Open `http://localhost:8929` and log in as `root`, then change the password (the initial password file expires after 24 hours).
+Open `http://localhost:8929` and log in as `root` with the password from `GITLAB_ROOT_PASSWORD`.
 
-To also create a non-root user automatically, fill `GITLAB_USER_USERNAME`, `GITLAB_USER_EMAIL`, `GITLAB_USER_NAME`, and `GITLAB_USER_PASSWORD` in `.env` before `docker compose up -d`. The user is created once GitLab is ready; check the log:
+## 2. Push your app into the scaffolded project
 
-```bash
-docker compose exec gitlab cat /var/log/gitlab/bootstrap-user.log
-```
-
-## 2. Create a project and push
-
-Create a project in GitLab. Add your SSH key under Preferences → SSH Keys, or create a Personal Access Token for HTTP. Then push from your app repo:
+The project `<group>/<project>` (default `learning/sample-app`) is created as an empty repository. Add your SSH key under Preferences → SSH Keys, or create a Personal Access Token for HTTP. Then push from your app repo:
 
 ```bash
-git remote add gitlab ssh://git@localhost:2224/<namespace>/<project>.git
+git remote add gitlab ssh://git@localhost:2224/<group>/<project>.git
 git push gitlab main
 ```
 

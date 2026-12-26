@@ -14,16 +14,15 @@ services:
         puma['worker_processes'] = 2
         sidekiq['concurrency'] = 10
         prometheus_monitoring['enable'] = false
-      GITLAB_POST_RECONFIGURE_SCRIPT: /usr/local/bin/bootstrap-user.sh
-      GITLAB_USER_USERNAME: ${GITLAB_USER_USERNAME:-}
-      GITLAB_USER_EMAIL: ${GITLAB_USER_EMAIL:-}
-      GITLAB_USER_NAME: ${GITLAB_USER_NAME:-}
-      GITLAB_USER_PASSWORD: ${GITLAB_USER_PASSWORD:-}
+      GITLAB_POST_RECONFIGURE_SCRIPT: /usr/local/bin/bootstrap.sh
+      GITLAB_ROOT_PASSWORD: ${GITLAB_ROOT_PASSWORD:-}
+      GITLAB_GROUP: ${GITLAB_GROUP:-learning}
+      GITLAB_PROJECT: ${GITLAB_PROJECT:-sample-app}
     volumes:
       - config:/etc/gitlab
       - logs:/var/log/gitlab
       - data:/var/opt/gitlab
-      - ./bootstrap-user.sh:/usr/local/bin/bootstrap-user.sh:ro
+      - ./bootstrap.sh:/usr/local/bin/bootstrap.sh:ro
     shm_size: 256m
 
 volumes:
