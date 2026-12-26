@@ -64,7 +64,7 @@ docker compose exec gitlab-runner gitlab-runner register \
   --url "http://<gitlab-host>:8929" \
   --token "<runner-token>" \
   --executor "docker" \
-  --docker-image "node:24-bookworm" \
+  --docker-image "alpine:latest" \
   --docker-privileged
 
 docker compose restart gitlab-runner
@@ -72,7 +72,7 @@ docker compose restart gitlab-runner
 
 Use the same host set as `GITLAB_EXTERNAL_HOST` in `gitlab/.env` — inside the runner container `localhost` refers to the container itself, not the Docker host.
 
-`--docker-privileged` enables Docker-in-Docker for image build jobs.
+`--docker-privileged` enables Docker-in-Docker for image build jobs. The default job image (`alpine:latest`) is only a fallback — define `image:` explicitly in every job.
 
 ## Notes
 
