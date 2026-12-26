@@ -17,7 +17,7 @@ nohup sh -c '
     sleep 5
   done
 
-  gitlab-rails runner <<"RUBY"
+  gitlab-rails runner - <<"RUBY"
 username = ENV["GITLAB_USER_USERNAME"].to_s
 email    = ENV["GITLAB_USER_EMAIL"].to_s
 name     = ENV["GITLAB_USER_NAME"].to_s
