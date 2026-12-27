@@ -27,6 +27,15 @@ group_path = ENV["GITLAB_GROUP"].to_s
 project_path = ENV["GITLAB_PROJECT"].to_s
 organization = Organizations::Organization.find_by(path: "default") || Organizations::Organization.first
 
+settings = ApplicationSetting.find_or_create_without_cache
+if settings.auto_devops_enabled
+  settings.update!(auto_devops_enabled: false)
+  Gitlab::CurrentSettings.expire_current_application_settings
+  puts "bootstrap: disabled Auto DevOps by default"
+else
+  puts "bootstrap: Auto DevOps already disabled by default"
+end
+
 if root.nil?
   warn "bootstrap: root user not found"
 elsif group_path.empty?

@@ -35,7 +35,7 @@ GitLab takes a few minutes to start. Watch progress:
 docker compose logs -f gitlab
 ```
 
-`GITLAB_ROOT_PASSWORD` in `gitlab/.env` sets the `root` password on first database initialisation (it must pass GitLab's weak-password check). On startup, a group and project from `.env` (`GITLAB_GROUP`, `GITLAB_PROJECT` — defaults `learning` / `sample-app`) are created automatically, together with an instance runner (`GITLAB_RUNNER_DESCRIPTION` — default `docker-runner`). The runner authentication token is written to the shared `gitlab_runner_token` volume. Check the log:
+`GITLAB_ROOT_PASSWORD` in `gitlab/.env` sets the `root` password on first database initialisation (it must pass GitLab's weak-password check). On startup, Auto DevOps is disabled by default, a group and project from `.env` (`GITLAB_GROUP`, `GITLAB_PROJECT` — defaults `learning` / `sample-app`) are created automatically, together with an instance runner (`GITLAB_RUNNER_DESCRIPTION` — default `docker-runner`). The runner authentication token is written to the shared `gitlab_runner_token` volume. Check the log:
 
 ```bash
 docker compose exec gitlab cat /var/log/gitlab/bootstrap.log
