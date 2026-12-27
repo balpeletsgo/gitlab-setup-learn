@@ -68,6 +68,45 @@ else
       end
     end
   end
+
+  runner_description = ENV["GITLAB_RUNNER_DESCRIPTION"].to_s.strip
+  runner_description = "docker-runner" if runner_description.empty?
+  runner = Ci::Runner.instance_type.find_by(description: runner_description)
+
+  if runner
+    puts "bootstrap: instance runner #{runner_description} already exists (id=#{runner.id})"
+  else
+    result = Ci::Runners::CreateRunnerService.new(
+      user: root,
+      params: {
+        runner_type: "instance_type",
+        description: runner_description,
+        run_untagged: true
+      }
+    ).execute
+
+    if result.success?
+      runner = result.payload[:runner]
+      puts "bootstrap: created instance runner #{runner_description} (id=#{runner.id})"
+    else
+      warn "bootstrap: failed to create instance runner: #{result.message}"
+    end
+  end
+
+  if runner
+    token = runner.token.to_s
+
+    if token.empty?
+      warn "bootstrap: instance runner #{runner_description} has no authentication token"
+    else
+      token_dir = "/run/runner-token"
+      Dir.mkdir(token_dir) unless Dir.exist?(token_dir)
+      token_path = File.join(token_dir, "token")
+      File.write(token_path, token)
+      File.chmod(0600, token_path)
+      puts "bootstrap: wrote runner authentication token to #{token_path}"
+    end
+  end
 end
 RUBY
 ' > /var/log/gitlab/bootstrap.log 2>&1 &

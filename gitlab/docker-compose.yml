@@ -18,10 +18,12 @@ services:
       GITLAB_ROOT_PASSWORD: ${GITLAB_ROOT_PASSWORD:-}
       GITLAB_GROUP: ${GITLAB_GROUP:-learning}
       GITLAB_PROJECT: ${GITLAB_PROJECT:-sample-app}
+      GITLAB_RUNNER_DESCRIPTION: ${GITLAB_RUNNER_DESCRIPTION:-docker-runner}
     volumes:
       - config:/etc/gitlab
       - logs:/var/log/gitlab
       - data:/var/opt/gitlab
+      - gitlab_runner_token:/run/runner-token
       - ./bootstrap.sh:/usr/local/bin/bootstrap.sh:ro
     shm_size: 256m
 
@@ -29,3 +31,5 @@ volumes:
   config:
   logs:
   data:
+  gitlab_runner_token:
+    name: gitlab_runner_token

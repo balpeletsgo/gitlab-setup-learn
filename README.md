@@ -25,7 +25,7 @@ GitLab takes a few minutes to start. Watch progress:
 docker compose logs -f gitlab
 ```
 
-`GITLAB_ROOT_PASSWORD` in `.env` sets the `root` password on first database initialisation (it must pass GitLab's weak-password check). On startup, a group and project from `.env` (`GITLAB_GROUP`, `GITLAB_PROJECT` — defaults `learning` / `sample-app`) are created automatically; check the log:
+`GITLAB_ROOT_PASSWORD` in `.env` sets the `root` password on first database initialisation (it must pass GitLab's weak-password check). On startup, a group and project from `.env` (`GITLAB_GROUP`, `GITLAB_PROJECT` — defaults `learning` / `sample-app`) are created automatically, together with an instance runner (`GITLAB_RUNNER_DESCRIPTION` — default `docker-runner`). The runner authentication token is written to the shared `gitlab_runner_token` volume. Check the log:
 
 ```bash
 docker compose exec gitlab cat /var/log/gitlab/bootstrap.log
@@ -44,33 +44,25 @@ git remote add gitlab ssh://git@localhost:2224/<group>/<project>.git
 git push gitlab main
 ```
 
-## 3. Start and register the Runner
+## 3. Start the Runner
 
-Create a project runner in GitLab (Settings → CI/CD → Runners → New project runner) and copy its token.
+The GitLab container creates the instance runner and writes its authentication token to the shared `gitlab_runner_token` volume. The runner container waits for that token, registers itself automatically on first start, and restarts with the existing config.
+
+Start the runner only after the GitLab stack is running (the shared volume is created by the GitLab stack):
 
 ```bash
 cd runner
-cp .env.example .env
+cp .env.example .env   # set GITLAB_URL to the same host as GITLAB_EXTERNAL_HOST
 docker compose up -d
-
-docker compose exec gitlab-runner gitlab-runner register \
-  --non-interactive \
-  --url "http://<gitlab-host>:8929" \
-  --token "<runner-token>" \
-  --executor "docker" \
-  --docker-image "alpine:latest" \
-  --docker-privileged
-
-docker compose restart gitlab-runner
 ```
 
-Use the same host set as `GITLAB_EXTERNAL_HOST` in `gitlab/.env` — inside the runner container `localhost` refers to the container itself, not the Docker host.
+The default job image (`alpine:latest`, override with `RUNNER_DEFAULT_IMAGE`) is only a fallback — define `image:` explicitly in every job. `--docker-privileged` enables Docker-in-Docker for image build jobs.
 
-`--docker-privileged` enables Docker-in-Docker for image build jobs. The default job image (`alpine:latest`) is only a fallback — define `image:` explicitly in every job.
+If the runner's existing config has a different token (for example after resetting GitLab with `docker compose down -v`), the entrypoint replaces it and registers again. Verify the runner is online in Admin Area → CI/CD → Runners.
 
 ## Notes
 
-- Runner mounts the host's Docker socket and spawns job containers; its config lives in the `runner_config` volume.
-- GitLab data lives in the named volumes `gitlab_config`, `gitlab_logs`, `gitlab_data`.
+- Runner mounts the host's Docker socket and spawns job containers; its config lives in the named volume `runner_config`.
+- GitLab data lives in the named volumes `gitlab_config`, `gitlab_logs`, `gitlab_data`; the shared token volume is `gitlab_runner_token`.
 - Memory is tuned in `gitlab/docker-compose.yml` (Puma 2 workers, Sidekiq concurrency 10, Prometheus disabled).
-- Full reset: `docker compose down -v` in both directories.
+- Full reset: `docker compose down -v` in `runner` first, then in `gitlab` (the GitLab stack owns the shared token volume).
