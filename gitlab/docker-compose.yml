@@ -20,16 +20,19 @@ services:
       GITLAB_PROJECT: ${GITLAB_PROJECT:-sample-app}
       GITLAB_RUNNER_DESCRIPTION: ${GITLAB_RUNNER_DESCRIPTION:-docker-runner}
     volumes:
-      - config:/etc/gitlab
-      - logs:/var/log/gitlab
-      - data:/var/opt/gitlab
+      - gitlab_config:/etc/gitlab
+      - gitlab_logs:/var/log/gitlab
+      - gitlab_data:/var/opt/gitlab
       - gitlab_runner_token:/run/runner-token
       - ./bootstrap.sh:/usr/local/bin/bootstrap.sh:ro
     shm_size: 256m
 
 volumes:
-  config:
-  logs:
-  data:
+  gitlab_config:
+    name: gitlab_config
+  gitlab_logs:
+    name: gitlab_logs
+  gitlab_data:
+    name: gitlab_data
   gitlab_runner_token:
     name: gitlab_runner_token

@@ -8,13 +8,14 @@ services:
       RUNNER_DESCRIPTION: ${RUNNER_DESCRIPTION:-docker-runner}
       RUNNER_DEFAULT_IMAGE: ${RUNNER_DEFAULT_IMAGE:-alpine:latest}
     volumes:
-      - config:/etc/gitlab-runner
+      - runner_config:/etc/gitlab-runner
       - gitlab_runner_token:/run/runner-token:ro
       - /var/run/docker.sock:/var/run/docker.sock
       - ./entrypoint.sh:/usr/local/bin/entrypoint.sh:ro
     entrypoint: ["/bin/sh", "/usr/local/bin/entrypoint.sh"]
 
 volumes:
-  config:
+  runner_config:
+    name: runner_config
   gitlab_runner_token:
-    external: true
+    name: gitlab_runner_token

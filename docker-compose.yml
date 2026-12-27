@@ -1,0 +1,3 @@
+include:
+  - gitlab/docker-compose.yml
+  - runner/docker-compose.yml
