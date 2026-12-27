@@ -27,6 +27,7 @@ if [ "$registered_token" != "$token" ]; then
     --token "$token" \
     --executor "docker" \
     --docker-image "${RUNNER_DEFAULT_IMAGE:-alpine:latest}" \
+    --docker-pull-policy "if-not-present" \
     --docker-privileged \
     --description "${RUNNER_DESCRIPTION:-docker-runner}"
 fi
