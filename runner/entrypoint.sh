@@ -20,7 +20,8 @@ fi
 if [ "$registered_token" != "$token" ]; then
   echo "runner: registering instance runner with ${GITLAB_URL}"
   rm -f "$CONFIG_FILE"
-  gitlab-runner --config "$CONFIG_FILE" register \
+  gitlab-runner register \
+    --config "$CONFIG_FILE" \
     --non-interactive \
     --url "$GITLAB_URL" \
     --token "$token" \
@@ -30,4 +31,4 @@ if [ "$registered_token" != "$token" ]; then
     --description "${RUNNER_DESCRIPTION:-docker-runner}"
 fi
 
-exec gitlab-runner --config "$CONFIG_FILE" run --working-directory /home/gitlab-runner
+exec gitlab-runner run --config "$CONFIG_FILE" --working-directory /home/gitlab-runner
