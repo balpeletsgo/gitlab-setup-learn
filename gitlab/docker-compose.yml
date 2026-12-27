@@ -11,9 +11,12 @@ services:
       GITLAB_OMNIBUS_CONFIG: |
         external_url 'http://${GITLAB_EXTERNAL_HOST:-localhost}:${GITLAB_HTTP_PORT:-8929}'
         gitlab_rails['gitlab_shell_ssh_port'] = ${GITLAB_SSH_PORT:-2224}
-        puma['worker_processes'] = 2
-        sidekiq['concurrency'] = 10
+        puma['worker_processes'] = 1
+        puma['threads_min'] = 1
+        puma['threads_max'] = 4
+        sidekiq['concurrency'] = 4
         prometheus_monitoring['enable'] = false
+        gitlab_kas['enable'] = false
       GITLAB_POST_RECONFIGURE_SCRIPT: /usr/local/bin/bootstrap.sh
       GITLAB_ROOT_PASSWORD: ${GITLAB_ROOT_PASSWORD:-}
       GITLAB_GROUP: ${GITLAB_GROUP:-learning}

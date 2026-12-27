@@ -70,5 +70,5 @@ If the runner's existing config has a different token (for example after resetti
 
 - Runner mounts the host's Docker socket and spawns job containers; its config lives in the named volume `runner_config`.
 - GitLab data lives in the named volumes `gitlab_config`, `gitlab_logs`, `gitlab_data`; the shared token volume is `gitlab_runner_token`.
-- Memory is tuned in `gitlab/docker-compose.yml` (Puma 2 workers, Sidekiq concurrency 10, Prometheus disabled).
+- Memory is tuned in `gitlab/docker-compose.yml` (Puma 1 worker with 1-4 threads, Sidekiq concurrency 4, KAS and Prometheus disabled).
 - Full reset: `docker compose down -v` from the repository root.
