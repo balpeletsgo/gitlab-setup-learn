@@ -6,6 +6,10 @@ if [ -z "${GITLAB_GROUP:-}" ] && [ -z "${GITLAB_PROJECT:-}" ]; then
   exit 0
 fi
 
+mkdir -p /run/runner-token
+chown git:git /run/runner-token 2>/dev/null || true
+chmod 0700 /run/runner-token
+
 nohup sh -c '
   attempts=0
   until gitlab-rails runner "puts :ready" >/dev/null 2>&1; do
